@@ -10,69 +10,69 @@ import (
 
 // Тест для generateRandomElements
 func TestGenerateRandomElements(t *testing.T) {
-	t.Run("Проверка размера слайса равное 0", func(t *testing.T) {
-		result := generateRandomElements(0)
-		require.Empty(t, result, "Ожидалось получить пустой слайс при размере слайса 0")
-	})
+	tests := []struct {
+		name        string
+		size        int
+		expectedLen int
+	}{
+		{"Размер 0 возвращает nil", 0, 0},
+		{"Размер 10 возвращает слайс длинной 10", 10, 10},
+		{"Размер 100 возвращает слайс длинной 100", 100, 100},
+	}
 
-	t.Run("Создание слайса правильного размера", func(t *testing.T) {
-		size := 10
-		result := generateRandomElements(size)
-		assert.Len(t, result, size, "Созданный слайс должен именть заданный размер")
-	})
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result := generateRandomElements(tt.size)
 
-	t.Run("Генерация слайса случайного размера от 0 до 100", func(t *testing.T) {
-		result := generateRandomElements(100)
-		for _, v := range result {
-			require.GreaterOrEqual(t, v, 0)
-			require.Less(t, v, 100)
-		}
-	})
+			if tt.size == 0 {
+				require.Nil(t, result, "Ожидалось nil для слайса размером 0")
+			}
+
+			require.Len(t, result, tt.expectedLen)
+		})
+	}
 }
 
 // Тест для maximum
 func TestMaximum(t *testing.T) {
-	t.Run("Пустой слайс возвращает 0", func(t *testing.T) {
-		result := maximum([]int{})
-		assert.Equal(t, 0, result, "Пустой слайс должен вернуть 0")
-	})
+	tests := []struct {
+		name     string
+		input    []int
+		expected int
+	}{
+		{"Пустой слайс возвращает 0", []int{}, 0},
+		{"Одно занчение слайса возвращает само себя", []int{42}, 42},
+		{"Нормальный слайс возвращает наибольшее значение", []int{1, 5, 3, 9, 2}, 9},
+		{"Все значения слайса одинаковые, возвращает это значение", []int{7, 7, 7}, 7},
+	}
 
-	t.Run("Слайс с одним числом", func(t *testing.T) {
-		result := maximum([]int{42})
-		assert.Equal(t, 42, result, "Слайс с одним числом должен вернуть это же число")
-	})
-
-	t.Run("Проверка правильности выбора наибольшего числа", func(t *testing.T) {
-		data := []int{1, 5, 3, 9, 2}
-		result := maximum(data)
-		assert.Equal(t, 9, result, "Должно вернутся наибольшего число")
-	})
-
-	t.Run("Все значения слайса одинаковые", func(t *testing.T) {
-		data := []int{7, 7, 7}
-		result := maximum(data)
-		assert.Equal(t, 7, result, "Одинаковые значения слайса должны вернуть это же значение")
-	})
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result := maximum(tt.input)
+			assert.Equal(t, tt.expected, result, "For input %v, expected %d, got %d", tt.input, tt.expected, result)
+		})
+	}
 }
 
 // Тест для maxChunks
 func TestMaxChunks(t *testing.T) {
-	t.Run("Пустой слайс возвращает 0", func(t *testing.T) {
-		result := maxChunks([]int{})
-		assert.Equal(t, 0, result, "Пустой слайс должен вернуть 0")
-	})
+	tests := []struct {
+		name     string
+		input    []int
+		expected int
+	}{
+		{"Пустой слайс возвращает 0", []int{}, 0},
+		{"Одно занчение слайса возвращает само себя", []int{42}, 42},
+		{"Нормальные значения слайса", []int{10, 20, 30, 15, 25, 35, 5, 40}, 40},
+		{"Все значения слайса одинаковые", []int{7, 7, 7, 7, 7, 7, 7, 7}, 7},
+		{"Большой слайс", append([]int{0, 0, 999}, make([]int, 97)...), 999},
+		{"Длина слайса не делится на CHUNKS", []int{5, 10, 8}, 10},
+	}
 
-	t.Run("Слайс с одним числом", func(t *testing.T) {
-		data := []int{42}
-		result := maxChunks(data)
-		assert.Equal(t, 42, result, "Слайс с одним числом должен вернуть это же число")
-	})
-
-	t.Run("Проверка правильности выбора наибольшего числа", func(t *testing.T) {
-		testData := []int{10, 20, 30, 15, 25, 35, 5, 40}
-		expected := maximum(testData)
-		actual := maxChunks(testData)
-
-		assert.Equal(t, expected, actual, "MaxChunks должен вернуть наибольшее число")
-	})
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result := maxChunks(tt.input)
+			assert.Equal(t, tt.expected, result, "For input %v, expected %d, got %d", tt.input, tt.expected, result)
+		})
+	}
 }

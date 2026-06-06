@@ -16,12 +16,12 @@ const (
 func generateRandomElements(size int) []int {
 	// ваш код здесь
 	if size == 0 {
-		return []int{}
+		return nil
 	}
 
 	result := make([]int, size)
 	for i := 0; i < size; i++ {
-		result[i] = rand.Intn(100)
+		result[i] = rand.Int()
 	}
 	return result
 }
@@ -43,35 +43,41 @@ func maximum(data []int) int {
 
 // maxChunks returns the maximum number of elements in a chunks.
 func maxChunks(data []int) int {
-	// ваш код здесь
 	if len(data) == 0 {
 		return 0
 	}
 
-	var (
-		wg sync.WaitGroup
-		mu sync.Mutex
-	)
+	var wg sync.WaitGroup
+	totalLength := len(data)
+	chunkSize := totalLength / CHUNKS
+	remainder := totalLength % CHUNKS
 	chunksMax := make([]int, CHUNKS)
-	chunksSize := len(data) / CHUNKS
+
+	chunks := make([][]int, CHUNKS)
+	currentPos := 0
 
 	for i := 0; i < CHUNKS; i++ {
-		wg.Add(1)
-		go func(chunksIndex int) {
-			defer wg.Done()
-			start := chunksIndex * chunksSize
-			end := start + chunksSize
-			if chunksIndex == CHUNKS-1 {
-				end = len(data)
-			}
-			chunk := data[start:end]
-			max := maximum(chunk)
+		size := chunkSize
+		if i < remainder {
+			size++
+		}
+		start := currentPos
+		end := currentPos + size
+		chunks[i] = data[start:end]
 
-			mu.Lock()
-			defer mu.Unlock()
-			chunksMax[chunksIndex] = max
-		}(i)
+		currentPos += size
 	}
+
+	for i, chunk := range chunks {
+		wg.Add(1)
+		go func(chunkIndex int, currentChunk []int) {
+			defer wg.Done()
+
+			max := maximum(currentChunk)
+			chunksMax[chunkIndex] = max
+		}(i, chunk)
+	}
+
 	wg.Wait()
 	return maximum(chunksMax)
 }
